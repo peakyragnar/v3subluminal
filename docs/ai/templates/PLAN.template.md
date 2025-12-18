@@ -5,11 +5,17 @@ Track: <TRACK> (see docs/policies/Engineering-Rules.md)
 Owner: <HUMAN_OWNER>
 Task Type: code | docs | infra
 
+Depends on (Beads):
+<BD_DEPENDS_LIST>
+
 Requires (capabilities):
 - <cap:...>
 
 Provides (capabilities):
 - <cap:...>
+
+Touches (exclusive paths):
+<TOUCHES_LIST>
 
 ## Founder Lens (Musk 1–5)
 ### 1) Requirements less dumb
@@ -67,4 +73,3 @@ PROVE requirement:
 
 ## Rollback Plan
 - How to revert safely:
-

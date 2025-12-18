@@ -267,6 +267,22 @@ Parallelism (5–10 tasks):
 - Run one Claude session per worktree.
 - Run Codex plan/review/security/integrator in parallel because they’re read-only.
 
+### 4.9 Dependency + Parallelism Model (how the factory schedules)
+This is how you avoid “agents building things that require something else first”.
+
+Dependency truth:
+- **Beads is the canonical dependency graph.** Only start work from `bd ready` (unblocked).
+- Every plan must include a `Depends on (Beads):` section and the planner must keep it consistent with Beads via `bd dep add` / `bd dep rm`.
+
+Parallelism safety:
+- Every plan must include `Touches (exclusive paths):` — a short list of repo-relative path groups (e.g., `pkg/shim/**`).
+- The harness scheduler treats these as **exclusive**: it will not start two implementers whose touch-groups overlap.
+- Keep touch-groups from a small shared vocabulary; the scheduler matches by string (so consistency matters).
+
+Harness entrypoints:
+- `scripts/ai/start_task.sh <TASK_ID>`: scaffold worktree + artifacts; refuses if the Beads issue is blocked (unless overridden).
+- `scripts/ai/start_ready.sh -n <N> --phase implement`: pick the highest-priority ready tasks with APPROVED plans and non-overlapping Touches, then launch tmux+Claude per task.
+
 ---
 
 ## 5) Making RED → GREEN → PROVE **Trustworthy** (Robust, Not Performative)

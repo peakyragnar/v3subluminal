@@ -128,16 +128,55 @@ if [[ -n "$base_ref" ]] && git show-ref --verify --quiet "refs/heads/$base_ref";
   if [[ -n "$changed_files" ]]; then
     allowlisted_tmp="$(mktemp)"
     awk '
-      $0 ~ /^## Files \(allowlist\)/ { in=1; next }
-      in && $0 ~ /^## / { in=0 }
-      in && $0 ~ /^- / { sub(/^- /,""); gsub(/`/,""); print }
+      $0 ~ /^## Files \(allowlist\)/ { in_allowlist=1; next }
+      in_allowlist && $0 ~ /^## / { in_allowlist=0 }
+      in_allowlist && $0 ~ /^- / {
+        sub(/^- /,"")
+        gsub(/`/,"")
+        sub(/[[:space:]].*$/,"")
+        if (length($0) > 0) print
+      }
     ' "$plan" | sed 's/[[:space:]]*$//' >"$allowlisted_tmp"
+
+    allowlist_allows_file() {
+      local file="$1"
+      local allowlist_file="$2"
+      local pat=""
+
+      while IFS= read -r pat; do
+        [[ -n "$pat" ]] || continue
+
+        # Support recursive directory patterns like pkg/foo/**.
+        if [[ "$pat" == *'/**' ]]; then
+          local prefix="${pat%/**}/"
+          if [[ "$file" == "$prefix"* ]]; then
+            return 0
+          fi
+          continue
+        fi
+
+        # Support directory prefixes like pkg/foo/ (treated as recursive).
+        if [[ "$pat" == */ ]]; then
+          if [[ "$file" == "$pat"* ]]; then
+            return 0
+          fi
+          continue
+        fi
+
+        # Fall back to glob matching (case patterns are portable).
+        case "$file" in
+          $pat) return 0 ;;
+        esac
+      done <"$allowlist_file"
+
+      return 1
+    }
 
     while IFS= read -r f; do
       if [[ -z "$f" ]]; then
         continue
       fi
-      if ! grep -Fxq "$f" "$allowlisted_tmp"; then
+      if ! allowlist_allows_file "$f" "$allowlisted_tmp"; then
         echo "Changed file not in allowlist (update plan allowlist): $f" >&2
         rm -f "$allowlisted_tmp"
         exit 1

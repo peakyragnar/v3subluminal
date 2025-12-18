@@ -5,16 +5,8 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/ai/new_task.sh <TASK_ID> "<TITLE>" [--base <ref>]
 
-Creates:
-- Branch: ai/<TASK_ID>
-- Worktree: worktrees/<TASK_ID>
-- Artifacts from templates:
-  - docs/ai/plans/<TASK_ID>.md
-  - docs/ai/reports/<TASK_ID>.md
-  - docs/ai/reviews/<TASK_ID>.correctness.md
-  - docs/ai/reviews/<TASK_ID>.security.md
-  - docs/ai/merges/<TASK_ID>.md
-  - docs/ai/prove/<TASK_ID>.patch
+Deprecated wrapper for scripts/ai/start_task.sh (use that instead).
+This remains for compatibility when creating non-Beads tasks with an explicit title.
 USAGE
 }
 
@@ -50,59 +42,8 @@ fi
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-if [[ -z "$base_ref" ]]; then
-  base_ref="$(git rev-parse --abbrev-ref HEAD)"
+args=("$task_id" --no-beads --title "$title" --skip-block-check)
+if [[ -n "$base_ref" ]]; then
+  args+=(--base "$base_ref")
 fi
-
-mkdir -p worktrees
-mkdir -p docs/ai/{plans,reports,reviews,merges,prove,templates}
-
-copy_from_template() {
-  local template_path="$1"
-  local out_path="$2"
-
-  if [[ -e "$out_path" ]]; then
-    echo "Refusing to overwrite existing file: $out_path" >&2
-    exit 1
-  fi
-
-  cp "$template_path" "$out_path"
-  perl -0777 -i -pe "s/<TASK_ID>/$task_id/g; s/<TITLE>/$title/g" "$out_path"
-}
-
-copy_from_template "docs/ai/templates/PLAN.template.md" "docs/ai/plans/$task_id.md"
-copy_from_template "docs/ai/templates/REPORT.template.md" "docs/ai/reports/$task_id.md"
-copy_from_template "docs/ai/templates/REVIEW.correctness.template.md" "docs/ai/reviews/$task_id.correctness.md"
-copy_from_template "docs/ai/templates/REVIEW.security.template.md" "docs/ai/reviews/$task_id.security.md"
-copy_from_template "docs/ai/templates/MERGE_PACKET.template.md" "docs/ai/merges/$task_id.md"
-
-prove_patch="docs/ai/prove/$task_id.patch"
-if [[ -e "$prove_patch" ]]; then
-  echo "Refusing to overwrite existing file: $prove_patch" >&2
-  exit 1
-fi
-touch "$prove_patch"
-
-worktree_path="worktrees/$task_id"
-branch_name="ai/$task_id"
-
-if [[ -e "$worktree_path" ]]; then
-  echo "Worktree path already exists: $worktree_path" >&2
-  exit 1
-fi
-
-git worktree add -b "$branch_name" "$worktree_path" "$base_ref"
-
-cat <<EOF
-Task scaffold created:
-- Branch:   $branch_name
-- Worktree: $worktree_path
-- Plan:     docs/ai/plans/$task_id.md
-
-Next:
-1) Codex (planner) writes and approves the plan in docs/ai/plans/$task_id.md
-2) Claude implements in $worktree_path and fills docs/ai/reports/$task_id.md + docs/ai/prove/$task_id.patch
-3) Codex writes reviews in docs/ai/reviews/$task_id.*.md
-4) Integrator writes docs/ai/merges/$task_id.md
-EOF
-
+exec scripts/ai/start_task.sh "${args[@]}"

@@ -18,6 +18,8 @@
 - Branch: ai/<TASK_ID>
 - Worktree: worktrees/<TASK_ID>
 - Track:
+- Dependencies (Beads):
+- Touches (exclusive paths):
 - Files changed:
 
 ## CI / Gates
@@ -28,4 +30,3 @@
 ## Risk + Rollback
 - Risk level: low | medium | high
 - Rollback steps:
-
