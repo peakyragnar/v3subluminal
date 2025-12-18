@@ -124,22 +124,25 @@ if [[ -z "$base_ref" ]]; then
 fi
 
 if [[ -n "$base_ref" ]] && git show-ref --verify --quiet "refs/heads/$base_ref"; then
-  mapfile -t changed_files < <(git diff --name-only "$base_ref"...HEAD | sed '/^docs\\/ai\\//d' | sed '/^$/d' || true)
-  if [[ "${#changed_files[@]}" -gt 0 ]]; then
+  changed_files="$(git diff --name-only "$base_ref"...HEAD | grep -v '^docs/ai/' | grep -v '^$' || true)"
+  if [[ -n "$changed_files" ]]; then
     allowlisted_tmp="$(mktemp)"
     awk '
-      $0 ~ /^## Files \\(allowlist\\)/ { in=1; next }
+      $0 ~ /^## Files \(allowlist\)/ { in=1; next }
       in && $0 ~ /^## / { in=0 }
-      in && $0 ~ /^- / { gsub(/^- /,""); gsub(/`/,""); print }
+      in && $0 ~ /^- / { sub(/^- /,""); gsub(/`/,""); print }
     ' "$plan" | sed 's/[[:space:]]*$//' >"$allowlisted_tmp"
 
     while IFS= read -r f; do
+      if [[ -z "$f" ]]; then
+        continue
+      fi
       if ! grep -Fxq "$f" "$allowlisted_tmp"; then
         echo "Changed file not in allowlist (update plan allowlist): $f" >&2
         rm -f "$allowlisted_tmp"
         exit 1
       fi
-    done < <(printf "%s\n" "${changed_files[@]}")
+    done <<< "$changed_files"
     rm -f "$allowlisted_tmp"
   fi
 fi
