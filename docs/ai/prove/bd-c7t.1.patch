@@ -1,0 +1,28 @@
+diff --git a/pkg/testharness/mcp_server.go b/pkg/testharness/mcp_server.go
+--- a/pkg/testharness/mcp_server.go
++++ b/pkg/testharness/mcp_server.go
+@@ -95,18 +95,14 @@ func (s *FakeMCPServer) handleToolsCall(params map[string]any) *JSONRPCResponse
+
+ // handleEcho handles the echo tool call.
+ func (s *FakeMCPServer) handleEcho(args map[string]any) *JSONRPCResponse {
+-	message := ""
+-	if args != nil {
+-		if msg, ok := args["message"].(string); ok {
+-			message = msg
+-		}
+-	}
++	// BROKEN: Ignore the message argument (violates deterministic echo contract)
++	_ = args
+
+ 	// Use []any to match JSON unmarshaling behavior
+ 	return &JSONRPCResponse{
+ 		JSONRPC: "2.0",
+ 		Result: map[string]any{
+ 			"content": []any{
+ 				map[string]any{
+ 					"type": "text",
+-					"text": "Echo: " + message,
++					"text": "Echo: broken",
+ 				},
+ 			},
+ 		},
