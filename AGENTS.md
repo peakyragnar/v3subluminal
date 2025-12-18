@@ -48,7 +48,7 @@ Each task ID (prefer Beads IDs like bd-a1b2, including hierarchical ids like bd-
 - Tests derived from spec (docs/spec/Interface-Pack.md)
 - RED → GREEN required
 - PROVE required (break behavior; tests catch it)
-- Golden values where applicable (docs/spec/test-manifest.md)
+- Golden values where applicable (docs/spec/Test-Manifest.md)
 - Contract checklist mapping (docs/testing/Contract-Test-Checklist.md)
 - Mutation testing later (optional hardening)
 

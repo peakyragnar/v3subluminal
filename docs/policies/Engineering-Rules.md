@@ -56,13 +56,13 @@ The product is the contracts. Everything else is implementation detail.
 3.1 The Interface Pack is the source of truth
 
 All producers/consumers MUST adhere to:
-	•	docs/INTERFACE_PACK.md
+	•	docs/spec/Interface-Pack.md
 (Event schema, policy bundle schema, decision/error shapes, hashing, truncation)
 
 3.2 Contract tests define “correct”
 
 All “contract” correctness is encoded in:
-	•	docs/CONTRACT_TESTS.md
+	•	docs/testing/Contract-Test-Checklist.md
 
 3.3 Contract changes require an explicit process
 
@@ -77,7 +77,7 @@ If you change any of:
 
 Contract change PRs MUST:
 	1.	bump Interface Pack version correctly (SemVer: additive=MINOR, breaking=MAJOR)
-	2.	update INTERFACE_PACK.md + CONTRACT_TESTS.md
+	2.	update docs/spec/Interface-Pack.md + docs/testing/Contract-Test-Checklist.md
 	3.	update any golden fixtures in the same PR
 	4.	include “Contract Change” label + require maintainer review
 
@@ -105,9 +105,9 @@ Windows is best-effort in v0.1; escalates later.
 4.3 CI policy is codified
 
 See:
-	•	docs/CI_GATING_POLICY.md
+	•	docs/policies/CI-Gating-Policy.md
 
-If there’s conflict, CI_GATING_POLICY.md wins.
+If there’s conflict, docs/policies/CI-Gating-Policy.md wins.
 
 ⸻
 
@@ -225,8 +225,8 @@ To prevent scope creep:
 ⸻
 
 Required docs
-	•	docs/INTERFACE_PACK.md
-	•	docs/CONTRACT_TESTS.md
-	•	docs/CI_GATING_POLICY.md
+	•	docs/spec/Interface-Pack.md
+	•	docs/testing/Contract-Test-Checklist.md
+	•	docs/policies/CI-Gating-Policy.md
 
 This document is intentionally strict. Infrastructure succeeds by being boringly reliable.

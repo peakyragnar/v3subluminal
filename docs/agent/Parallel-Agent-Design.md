@@ -40,11 +40,11 @@ Think of this as a three-layer control system:
 Layer A — Source-of-truth specs (humans + agents can read)
 
 Your core docs are exactly the right type of “spec backbone”:
-	•	Interface-Pack.md (the contract / truth)
-	•	Contract-Test-Checklist.md (mapping requirements → tests)
-	•	test-manifest.md (goldens, canonical outputs, inventory of tests)
-	•	CI-Gating-Policy.md (what must pass)
-	•	Engineering_Rules.md (how we build)
+	•	docs/spec/Interface-Pack.md (the contract / truth)
+	•	docs/testing/Contract-Test-Checklist.md (mapping requirements → tests)
+	•	docs/spec/Test-Manifest.md (goldens, canonical outputs, inventory of tests)
+	•	docs/policies/CI-Gating-Policy.md (what must pass)
+	•	docs/policies/Engineering-Rules.md (how we build)
 
 These should be versioned and treated like API contracts.
 
@@ -110,13 +110,15 @@ Step 4.4 — Restructure docs (optional, but recommended)
 
 You said the content is right but the structure isn’t. Here’s a clean, low-sprawl layout:
 
-mkdir -p docs/spec docs/policies docs/testing
+mkdir -p docs/product docs/spec docs/policies docs/testing docs/agent
 
-git mv docs/Interface-Pack.md docs/spec/Interface-Pack.md
-git mv docs/test-manifest.md docs/spec/test-manifest.md
-git mv docs/Contract-Test-Checklist.md docs/testing/Contract-Test-Checklist.md
-git mv docs/CI-Gating-Policy.md docs/policies/CI-Gating-Policy.md
-git mv docs/Engineering_Rules.md docs/policies/Engineering_Rules.md
+git mv Subluminal-Design.md docs/product/Subluminal-Design.md
+git mv Interface-Pack.md docs/spec/Interface-Pack.md
+git mv Test-Manifest.md docs/spec/Test-Manifest.md
+git mv Contract-Test-Checklist.md docs/testing/Contract-Test-Checklist.md
+git mv CI-Gating-Policy.md docs/policies/CI-Gating-Policy.md
+git mv Engineering-Rules.md docs/policies/Engineering-Rules.md
+git mv Parallel-Agent-Design.md docs/agent/Parallel-Agent-Design.md
 
 Now add a tiny index:
 
@@ -124,16 +126,19 @@ docs/README.md
 
 # Subluminal Documentation Index
 
+## Product
+- docs/product/Subluminal-Design.md
+
 ## Specs (source of truth)
 - docs/spec/Interface-Pack.md
-- docs/spec/test-manifest.md
+- docs/spec/Test-Manifest.md
 
 ## Testing contracts
 - docs/testing/Contract-Test-Checklist.md
 
 ## Policies
 - docs/policies/CI-Gating-Policy.md
-- docs/policies/Engineering_Rules.md
+- docs/policies/Engineering-Rules.md
 
 ## AI delivery artifacts (per feature/task)
 - docs/ai/plans/<id>.md
@@ -558,7 +563,7 @@ Every plan MUST cite spec sections, and every test MUST map back to a spec requi
 Mechanically:
 	•	docs/spec/Interface-Pack.md is the canonical contract.
 	•	docs/testing/Contract-Test-Checklist.md is the mapping layer: requirement → test name(s).
-	•	docs/spec/test-manifest.md is the inventory: golden values + expected outputs + where they live.
+	•	docs/spec/Test-Manifest.md is the inventory: golden values + expected outputs + where they live.
 
 Then your CI gate can evolve from “check artifacts exist” to “check mapping coverage”:
 	•	parse requirement IDs from Interface-Pack
@@ -866,7 +871,7 @@ codex exec --profile planner -C . \
   --output-last-message docs/ai/plans/bd-a1b2.md \
   - <<'PROMPT'
 Read docs/spec/Interface-Pack.md, docs/testing/Contract-Test-Checklist.md,
-docs/policies/CI-Gating-Policy.md, docs/policies/Engineering_Rules.md.
+docs/policies/CI-Gating-Policy.md, docs/policies/Engineering-Rules.md.
 
 Create the SMALLEST plan for task bd-a1b2 in the repo plan template format.
 Must include:

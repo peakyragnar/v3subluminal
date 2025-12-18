@@ -57,7 +57,7 @@ ADAPT-003	P1	Adapter formats errors correctly (§7.2)	A1	Policy blocks a call	Re
 ⸻
 
 How to use this checklist with parallel coding agents
-	•	Put this table in docs/CONTRACT_TESTS.md.
+	•	This checklist is canonical at docs/testing/Contract-Test-Checklist.md.
 	•	Create a single “contract tests” harness that can be run by all tracks.
 	•	Require each PR to:
 	1.	declare which tests it touches
@@ -66,4 +66,3 @@ How to use this checklist with parallel coding agents
 Two “gotcha” notes (so you don’t get bitten later)
 	•	Make canonicalization a shared library used by shim + policy + ledger to avoid subtle hash disagreements.
 	•	Make truncation behavior deterministic (exact [TRUNCATED] string or exact omission rules), otherwise UI/ledger goldens will drift.
-

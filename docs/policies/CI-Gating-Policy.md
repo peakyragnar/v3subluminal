@@ -227,7 +227,7 @@ A PR that changes contracts must:
 	1.	bump Interface Pack version appropriately:
 	•	additive only → MINOR
 	•	breaking → MAJOR (avoid this early)
-	2.	update docs/INTERFACE_PACK.md and docs/CONTRACT_TESTS.md
+	2.	update docs/spec/Interface-Pack.md and docs/testing/Contract-Test-Checklist.md
 	3.	update goldens only in that PR
 	4.	include a “Contract Change” label and require reviewer approval (human)
 
@@ -308,4 +308,3 @@ Quick summary (what you tell the team)
 	•	v0.3 gates on: reject-with-hint + policy diff.
 	•	Goldens can’t change unless the Interface Pack version changes or it’s a clear compliance fix.
 	•	Flaky tests get quarantined fast, then reinstated after proven stable.
-

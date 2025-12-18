@@ -92,7 +92,7 @@ Hash:   43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777
 
 ## Layer 2: Contract Tests
 
-These validate the shim against Interface-Pack.md. Each test maps to a spec section.
+These validate the shim against docs/spec/Interface-Pack.md. Each test maps to a spec section.
 
 ### Events (EVT) - 9 tests
 
