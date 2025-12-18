@@ -1,23 +1,27 @@
 # Security Review: bd-c7t.1 — Track I: contract harness skeleton
 
-Verdict: PASS | NEEDS_CHANGES | BLOCK
+Verdict: PASS
 
 ## Threat Model (short)
-- Entry points:
-- Trust boundaries:
-- Sensitive data (secrets/PII):
-- Worst-case failures:
+- Entry points: `ParseJSONL(io.Reader)` parses untrusted JSONL; `FakeMCPServer.HandleRequest` handles untrusted method/params (currently in-process).
+- Trust boundaries: today none (client invokes server directly); intended boundary is stdio/subprocess once implemented.
+- Sensitive data (secrets/PII): none expected; report contains only test output.
+- Worst-case failures: local DoS via oversized lines / unbounded reads; parse-time panics from unexpected types.
 
 ## Findings (ranked)
-- Critical:
-- High:
-- Medium:
+- Critical: none
+- High: none
+- Medium: none
 - Low:
+  - JSONL parser is appropriately bounded at 1 MiB via `bufio.Scanner` max token size; keep this invariant if refactoring to `bufio.Reader`.
+  - If/when MCP stdio/subprocess spawning is added, ensure:
+    - no shell invocation (use `exec.Command` directly)
+    - bounded reads/writes + context timeouts
+    - no environment/secret leakage in logs
 
 ## Mitigations (minimal)
-- <mitigation>
+- Maintain the `MaxLineSize` cap and avoid printing env/FS contents in errors by default.
 
 ## Logging + Secrets Audit
-- No secrets in logs/events/errors: yes/no
-- Redaction/truncation behavior matches contract: yes/no
-
+- No secrets in logs/events/errors: yes (only deterministic test output)
+- Redaction/truncation behavior matches contract: n/a (no logging subsystem yet)
