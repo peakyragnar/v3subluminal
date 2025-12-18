@@ -1,0 +1,88 @@
+# Subluminal Agent Harness — Operating Flow (Bootstrap → Per‑Task Loop)
+
+This is the practical “how we run it” reference for the harness.
+
+## A) Bootstrap (once per repo)
+
+1) **Write the spec backbone (canonical docs)**
+   - Product: `docs/product/…`
+   - Contracts/spec: `docs/spec/…` (esp. `docs/spec/Interface-Pack.md`)
+   - Test mapping: `docs/testing/…` (esp. `docs/testing/Contract-Test-Checklist.md`)
+   - Policies/rules: `docs/policies/…` (CI gating + engineering rules)
+
+2) **Add governance instructions**
+   - `AGENTS.md` (single source of truth for all agents)
+   - `CLAUDE.md` (Claude operator rules; must align with/import `AGENTS.md`)
+
+3) **Add per-task artifact templates + gates**
+   - Templates: `docs/ai/templates/*` (Plan/Report/Reviews/Merge Packet)
+   - Gate script: `scripts/ci/ai_gate.sh` (checks required artifacts + basic allowlist enforcement)
+
+4) **Initialize Beads**
+   - `bd init`
+
+5) **Seed Beads epics/tasks + dependencies**
+   - Use Beads dependencies as the *source of truth* for sequencing:
+     - “Requires X first” ⇒ `bd dep add <task> <prereq>`
+
+6) **(Optional) Add automation scripts**
+   - `scripts/ai/start_task.sh` (Beads → worktree → artifacts)
+   - `scripts/ai/start_ready.sh` (queue runner for `bd ready`)
+
+## B) Execution (repeat per task)
+
+1) **Select only unblocked work**
+   - `bd ready --label task`
+
+2) **Scaffold the task**
+   - `scripts/ai/start_task.sh <TASK_ID>`
+   - Creates/ensures:
+     - Branch `ai/<TASK_ID>`
+     - Worktree `worktrees/<TASK_ID>`
+     - Artifacts from templates under `worktrees/<TASK_ID>/docs/ai/...`
+
+3) **Plan (Codex control plane)**
+   - Fill `docs/ai/plans/<TASK_ID>.md` and set `Status: APPROVED`.
+   - Must include (for parallelism + correct ordering):
+     - `Depends on (Beads):` (must match Beads blockers)
+     - `Touches (exclusive paths):` (prevents concurrent tasks colliding)
+     - `Files (allowlist):` (hard boundary for implementation)
+
+4) **Implement (Claude data plane)**
+   - Work only in `worktrees/<TASK_ID>`.
+   - Follow the approved plan allowlist.
+   - Produce trustworthy evidence in `docs/ai/reports/<TASK_ID>.md`:
+     - **RED**: tests compile and fail for intended reasons (capture full output + exit code)
+     - **GREEN**: minimal change to pass (capture output + exit code)
+     - **PROVE**: intentionally break behavior, confirm tests fail, save patch to `docs/ai/prove/<TASK_ID>.patch`, revert, confirm pass
+
+5) **Review (Codex correctness + security)**
+   - Write verdicts into:
+     - `docs/ai/reviews/<TASK_ID>.correctness.md`
+     - `docs/ai/reviews/<TASK_ID>.security.md`
+   - Update `docs/ai/merges/<TASK_ID>.md` with an integrator recommendation.
+
+6) **Fix loop (Claude)**
+   - Only address review findings.
+   - If scope must expand, update/re-approve the plan first.
+
+7) **Human merge approval (Michael)**
+   - You decide merge/reject using the merge packet + reviews (Codex can recommend; you approve).
+
+## C) How parallelism works (the key control)
+
+Two independent “do not start yet” mechanisms:
+
+1) **Beads dependencies = “blocked/unblocked”**
+   - The automation should only start tasks that appear in `bd ready`.
+
+2) **Touches (exclusive paths) = “avoid merge-conflict thrash”**
+   - Even if tasks are unblocked, don’t run two implementers that both “touch” the same area.
+   - The harness scheduler treats touch groups as exclusive strings (so keep a small shared vocabulary).
+
+## D) Common commands
+
+- Scaffold one task: `scripts/ai/start_task.sh <TASK_ID>`
+- Scaffold top N ready tasks: `scripts/ai/start_ready.sh -n <N>`
+- (Later) Launch implementers in tmux (requires APPROVED plans + Touches filled):
+  - `scripts/ai/start_ready.sh --phase implement -n <N> --tmux --attach`
