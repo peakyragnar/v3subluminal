@@ -80,7 +80,8 @@ require_file "$review_security"
 require_file "$merge_packet"
 require_file "$prove_patch"
 
-grep -Eq '^Status:\\s*APPROVED\\b' "$plan" || {
+# Use POSIX ERE (portable across macOS/BSD grep and GNU grep).
+grep -Eq '^Status:[[:space:]]*APPROVED([[:space:]]|$)' "$plan" || {
   echo "Plan is not approved (expected 'Status: APPROVED'): $plan" >&2
   exit 1
 }
@@ -99,16 +100,16 @@ for needle in "## Evidence: RED → GREEN → PROVE" "### RED" "### GREEN" "### 
   }
 done
 
-grep -Eq '^Verdict:\\s*(PASS|NEEDS_CHANGES|BLOCK)\\b' "$review_correctness" || {
+grep -Eq '^Verdict:[[:space:]]*(PASS|NEEDS_CHANGES|BLOCK)([[:space:]]|$)' "$review_correctness" || {
   echo "Correctness review missing Verdict line: $review_correctness" >&2
   exit 1
 }
-grep -Eq '^Verdict:\\s*(PASS|NEEDS_CHANGES|BLOCK)\\b' "$review_security" || {
+grep -Eq '^Verdict:[[:space:]]*(PASS|NEEDS_CHANGES|BLOCK)([[:space:]]|$)' "$review_security" || {
   echo "Security review missing Verdict line: $review_security" >&2
   exit 1
 }
 
-grep -Eq '^\\- Human merge approval:\\s*PENDING\\b' "$merge_packet" || {
+grep -Eq '^- Human merge approval:[[:space:]]*PENDING([[:space:]]|$)' "$merge_packet" || {
   echo "Merge packet missing 'Human merge approval: PENDING': $merge_packet" >&2
   exit 1
 }
@@ -144,4 +145,3 @@ if [[ -n "$base_ref" ]] && git show-ref --verify --quiet "refs/heads/$base_ref";
 fi
 
 echo "ai_gate: OK (task_id=$task_id)"
-
