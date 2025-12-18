@@ -30,7 +30,11 @@ Each task ID (prefer Beads IDs like bd-a1b2, including hierarchical ids like bd-
 - Worktree: worktrees/<TASK_ID>
 - Plan: docs/ai/plans/<TASK_ID>.md
 - Report: docs/ai/reports/<TASK_ID>.md
-- Review: docs/ai/reviews/<TASK_ID>.md
+- Reviews:
+  - Correctness: docs/ai/reviews/<TASK_ID>.correctness.md
+  - Security: docs/ai/reviews/<TASK_ID>.security.md
+- Merge Packet: docs/ai/merges/<TASK_ID>.md
+- Prove Patch: docs/ai/prove/<TASK_ID>.patch
 
 ## Non-negotiable Production Loop (Per Task)
 0) Create Plan + Report + Review files from templates.
@@ -39,10 +43,11 @@ Each task ID (prefer Beads IDs like bd-a1b2, including hierarchical ids like bd-
    - RED: write spec-derived test; run; must fail; log evidence.
    - GREEN: minimal code to pass; log evidence.
    - PROVE: intentionally break behavior; tests must fail; revert; log evidence.
-3) Codex Reviewer writes review + verdict into docs/ai/reviews/<ID>.md.
-4) Codex Security Reviewer writes security review + verdict into docs/ai/reviews/<ID>.md.
+3) Codex Reviewer writes correctness review + verdict into docs/ai/reviews/<ID>.correctness.md.
+4) Codex Security Reviewer writes security review + verdict into docs/ai/reviews/<ID>.security.md.
 5) Claude fixes findings.
-6) CI gate must pass.
+6) Codex Integrator writes merge packet + recommendation into docs/ai/merges/<ID>.md.
+7) CI gate must pass.
 
 ## Ensure Tests Are Excellent (Required)
 - Tests derived from spec (docs/spec/Interface-Pack.md)

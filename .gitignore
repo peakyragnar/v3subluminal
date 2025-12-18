@@ -1,0 +1,9 @@
+# Local worktrees (git worktree add ...)
+/worktrees/
+
+# Claude local overrides (do not commit)
+/.claude/settings.local.json
+
+# macOS
+.DS_Store
+
