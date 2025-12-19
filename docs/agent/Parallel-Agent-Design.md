@@ -155,7 +155,8 @@ npm i -g @openai/codex
 codex   # authenticate on first run
 
 Codex’s config file lives at:
-	•	~/.codex/config.toml
+	•	`.codex/config.toml` (repo-local; recommended)
+	•	`~/.codex/config.toml` (global fallback)
 
 Codex can run with a sandbox and approval policy; these flags exist in the CLI reference.
 
@@ -605,7 +606,7 @@ this is a refinement of hte build but the same thing
 
 You’re not missing some secret “spawn 6 agents” button. In this factory, you “create agents” in two different ways, because Claude Code and Codex are different beasts:
 	•	Claude Code: you literally define subagents as files in .claude/agents/ (project-scoped) or ~/.claude/agents/ (user-scoped). Each one gets its own system prompt, tool allowlist, model choice, permission mode, and its own context window.  ￼
-	•	Codex CLI: you define role profiles in ~/.codex/config.toml (Planner/Reviewer/Security/etc), then run Codex with --profile <role>. Profiles bundle model choice, reasoning effort, sandbox and approval behavior.  ￼
+	•	Codex CLI: you define role profiles in `.codex/config.toml` (repo-local via `CODEX_HOME`), then run Codex with --profile <role>. Profiles bundle model choice, reasoning effort, sandbox and approval behavior.  ￼
 
 Then scaling is simple: you don’t invent 1,000 different roles… you run 1,000 instances of the same small set of roles across 1,000 worktrees/task IDs.
 
@@ -810,11 +811,11 @@ Claude Code will auto-delegate based on the description fields, and you can also
 
 2) Create the Codex agents (profiles = roles)
 
-Codex doesn’t use .claude/agents/. Instead, it uses ~/.codex/config.toml, and you can define profiles under [profiles.<name>] and run them via codex --profile <name>.  ￼
+Codex doesn’t use .claude/agents/. Instead, it uses `.codex/config.toml` when `CODEX_HOME` is set to the repo, and you can define profiles under [profiles.<name>] and run them via codex --profile <name>.  ￼
 
-Add these profiles to ~/.codex/config.toml
+Add these profiles to `.codex/config.toml`
 
-# ~/.codex/config.toml
+# .codex/config.toml
 model = "gpt-5-codex"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"

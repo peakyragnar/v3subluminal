@@ -82,6 +82,14 @@ have_cmd codex || die "codex not found (install Codex CLI first)."
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
+git_common_dir="$(git rev-parse --git-common-dir)"
+if [[ "$git_common_dir" != /* ]]; then
+  git_common_dir="$repo_root/$git_common_dir"
+fi
+common_root="$(cd "$(dirname "$git_common_dir")" && pwd -P)"
+codex_home="${CODEX_HOME:-$common_root/.codex}"
+export CODEX_HOME="$codex_home"
+
 if [[ -z "$base_ref" ]]; then
   if git show-ref --verify --quiet refs/heads/master; then
     base_ref="master"

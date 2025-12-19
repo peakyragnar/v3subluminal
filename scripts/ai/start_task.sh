@@ -153,6 +153,13 @@ done
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
+git_common_dir="$(git rev-parse --git-common-dir)"
+if [[ "$git_common_dir" != /* ]]; then
+  git_common_dir="$repo_root/$git_common_dir"
+fi
+common_root="$(cd "$(dirname "$git_common_dir")" && pwd -P)"
+claude_config_dir="${CLAUDE_CONFIG_DIR:-$common_root/.claude/.config}"
+
 if [[ -z "$base_ref" ]]; then
   if git show-ref --verify --quiet refs/heads/master; then
     base_ref="master"
@@ -323,11 +330,12 @@ if [[ "$use_tmux" == "1" ]]; then
 
     if [[ "$launch_claude" == "1" ]]; then
       have_cmd claude || die "claude not found; install Claude Code or run without --launch-claude."
+      mkdir -p "$claude_config_dir"
       cmd=(claude --permission-mode acceptEdits --verbose)
       if [[ ${#claude_args[@]} -gt 0 ]]; then
         cmd+=("${claude_args[@]}")
       fi
-      tmux send-keys -t "$session":0.0 "cd \"$worktree_abs\" && ${cmd[*]}" C-m
+      tmux send-keys -t "$session":0.0 "cd \"$worktree_abs\" && CLAUDE_CONFIG_DIR=\"$claude_config_dir\" ${cmd[*]}" C-m
     fi
   fi
 

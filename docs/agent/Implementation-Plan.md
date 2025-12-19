@@ -159,6 +159,7 @@ Optional (nice later): a test-authoring specialist, but keep tool permissions ti
 Repo defaults:
 - `.claude/agents/Implementer.md`
 - `.claude/agents/Fixer.md`
+- Project settings live in `.claude/settings.json`; repo-local Claude state lives in `.claude/.config/` (set via `CLAUDE_CONFIG_DIR` in scripts).
 
 ### 3.3 Claude safety stance
 Treat Claude hooks/permissions as guardrails, not enforcement.
@@ -187,7 +188,8 @@ How they run:
 
 #### Codex CLI roles (“profiles”)
 How they exist:
-- Profiles live in `~/.codex/config.toml` (local configuration).
+- Profiles live in `.codex/config.toml` (repo-local); scripts set `CODEX_HOME` so Codex reads it.
+- `~/.codex/config.toml` remains a fallback for manual runs without `CODEX_HOME`.
 - A “role” is a profile (model + reasoning effort + sandbox/approval defaults) plus a fixed output contract (“write a plan file”, “write a security verdict”, etc.).
 
 How they run:

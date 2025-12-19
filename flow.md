@@ -11,7 +11,8 @@ This is the practical “how we run it” reference for the harness.
    - `CLAUDE.md` must import `AGENTS.md`.
 3) **Build agent roles**
    - Claude subagents in `.claude/agents/` (Implementer, Fixer).
-   - Codex profiles in `~/.codex/config.toml` (planner/reviewer/security/integrator).
+   - Codex profiles in `.codex/config.toml` (repo-local; scripts set `CODEX_HOME`).
+   - Claude project settings in `.claude/settings.json` (repo-local; scripts set `CLAUDE_CONFIG_DIR`).
 4) **Install and initialize Beads**
    - `bd init`
 5) **Add automation scripts**

@@ -3,7 +3,11 @@
 
 # Claude local overrides (do not commit)
 /.claude/settings.local.json
+/.claude/.config/
+
+# Codex local state (repo-local)
+/.codex/*
+!/.codex/config.toml
 
 # macOS
 .DS_Store
-
