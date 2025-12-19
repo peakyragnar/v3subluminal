@@ -1,0 +1,9 @@
+diff --git a/scripts/ai/start_ready.sh b/scripts/ai/start_ready.sh
+--- a/scripts/ai/start_ready.sh
++++ b/scripts/ai/start_ready.sh
+@@
+-#!/usr/bin/env bash
+-set -euo pipefail
++#!/usr/bin/env bash
++set -euo pipefail
++exit 1
