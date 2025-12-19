@@ -1,6 +1,6 @@
 # Correctness Review: bd-c7t.1 — Track I: contract harness skeleton
 
-Verdict: NEEDS_CHANGES
+Verdict: PASS
 
 ## Scope + Allowlist
 - Plan file: docs/ai/plans/bd-c7t.1.md
@@ -35,20 +35,11 @@ Verdict: NEEDS_CHANGES
 - PROVE evidence present and meaningful: yes (patch breaks echo behavior; tests fail; revert passes)
 
 ## Findings (actionable only)
-1) Missing stdio/process boundary for MCP round-trip (plan deviation)
-   - Plan requires a “fake MCP stdio server” and a “client driver … spawn the server process … send a request … read a response”.
-   - Implementation uses in-process calls (`MCPClientDriver.Call` directly invokes `FakeMCPServer.HandleRequest`) and does not exercise:
-     - JSON encoding/decoding on the wire
-     - line framing / stdio semantics
-     - subprocess lifecycle
-   - Impact: This does not provide the declared capabilities `cap:fake_mcp_server_stdio` / `cap:mcp_client_driver_stdio`, and it will miss a class of contract failures that only show up across stdio boundaries.
+No blocking findings.
 
-2) Minor: misleading comment in JSONL max-size test
-   - `pkg/testharness/jsonl_test.go` mentions “smaller limit (64 KiB)” but `MaxLineSize` is 1 MiB.
+Resolved in follow-up fix:
+- MCP stdio/io-boundary is now exercised via `FakeMCPServer.RunStdio(ctx, r, w)` + `MCPClientDriver` using `io.Reader`/`io.Writer`, with tests wired through `io.Pipe()` (encode → wire → decode).
+- JSONL max-size test comment now matches `MaxLineSize` (1 MiB).
 
 ## Minimal Fix Plan
-1. Refactor MCP harness to actually communicate over an io boundary:
-   - Add `RunFakeMCPServerStdio(ctx, r, w)` (or similar) that reads newline-delimited JSON-RPC requests and writes JSON-RPC responses.
-   - Update `MCPClientDriver` to use io pipes (or `os/exec` with stdin/stdout) instead of direct method calls.
-2. Update `pkg/testharness/mcp_test.go` to validate a true stdio round-trip (encode request → server → decode response).
-3. Keep existing behavior/shape for tools/list + tools/call echo tool so PROVE remains meaningful.
+n/a

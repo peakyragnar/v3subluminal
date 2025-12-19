@@ -2,9 +2,9 @@
 
 ## Decision
 - Plan status: APPROVED (Codex)
-- Correctness review verdict: NEEDS_CHANGES
+- Correctness review verdict: PASS
 - Security review verdict: PASS
-- Integrator recommendation: BLOCK (missing stdio/process boundary for MCP round-trip; see correctness review)
+- Integrator recommendation: RECOMMEND_MERGE
 - Human merge approval: PENDING (Michael)
 
 ## Links (required)
@@ -38,11 +38,9 @@
 - Commands run:
   - `go test ./pkg/testharness -count=1`
   - `go test ./... -count=1`
+  - `scripts/ci/ai_gate.sh --task bd-c7t.1 --strict --base master`
 - Result: PASS
 - Artifacts/logs: docs/ai/reports/bd-c7t.1.md
-
-Notes:
-- `scripts/ci/ai_gate.sh --base master` currently errors on macOS `awk` (reserved word `in`); fix in harness task before relying on it in CI.
 
 ## Risk + Rollback
 - Risk level: low (test-only harness code)

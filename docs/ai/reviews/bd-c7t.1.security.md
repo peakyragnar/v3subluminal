@@ -3,8 +3,8 @@
 Verdict: PASS
 
 ## Threat Model (short)
-- Entry points: `ParseJSONL(io.Reader)` parses untrusted JSONL; `FakeMCPServer.HandleRequest` handles untrusted method/params (currently in-process).
-- Trust boundaries: today none (client invokes server directly); intended boundary is stdio/subprocess once implemented.
+- Entry points: `ParseJSONL(io.Reader)` parses untrusted JSONL; `FakeMCPServer.RunStdio(ctx, r, w)` parses untrusted newline-delimited JSON-RPC and emits JSON-RPC responses.
+- Trust boundaries: io boundary (pipes/stdio framing); intended subprocess boundary is deferred (not required for this skeleton).
 - Sensitive data (secrets/PII): none expected; report contains only test output.
 - Worst-case failures: local DoS via oversized lines / unbounded reads; parse-time panics from unexpected types.
 
@@ -13,8 +13,8 @@ Verdict: PASS
 - High: none
 - Medium: none
 - Low:
-  - JSONL parser is appropriately bounded at 1 MiB via `bufio.Scanner` max token size; keep this invariant if refactoring to `bufio.Reader`.
-  - If/when MCP stdio/subprocess spawning is added, ensure:
+  - JSONL and MCP stdio parsing are bounded at 1 MiB via `bufio.Scanner` max token size; keep this invariant if refactoring to `bufio.Reader`.
+  - If/when MCP subprocess spawning is added, ensure:
     - no shell invocation (use `exec.Command` directly)
     - bounded reads/writes + context timeouts
     - no environment/secret leakage in logs
