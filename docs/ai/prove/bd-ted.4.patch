@@ -1,0 +1,6 @@
+diff --git a/scripts/ai/orchestrate.sh b/scripts/ai/orchestrate.sh
+--- a/scripts/ai/orchestrate.sh
++++ b/scripts/ai/orchestrate.sh
+@@
+-  run_cmd scripts/ai/run_codex.sh plan "$task_id" --profile "$planner_profile"
++  run_cmd scripts/ai/run_codex_missing.sh plan "$task_id" --profile "$planner_profile"

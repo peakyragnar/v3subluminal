@@ -29,6 +29,7 @@ This is the practical “how we run it” reference for the harness.
    - `scripts/ai/start_task.sh` (Beads → worktree → artifacts)
    - `scripts/ai/start_ready.sh` (queue runner for `bd ready`)
    - `scripts/ai/run_codex.sh` (standardized Codex plan/review/security/merge)
+   - `scripts/ai/orchestrate.sh` (single-task orchestration entrypoint)
 
 ## B) Execution (repeat per task)
 
@@ -89,6 +90,7 @@ Two independent “do not start yet” mechanisms:
 
 - Scaffold one task: `scripts/ai/start_task.sh <TASK_ID>`
 - Codex plan/review/security/merge: `scripts/ai/run_codex.sh <plan|review|security|merge> <TASK_ID>`
+- Orchestrate a task: `scripts/ai/orchestrate.sh <TASK_ID> --phase plan|implement|review|merge`
 - Scaffold top N ready tasks: `scripts/ai/start_ready.sh -n <N>`
 - (Later) Launch implementers in tmux (requires APPROVED plans + Touches filled):
   - `scripts/ai/start_ready.sh --phase implement -n <N> --tmux --attach`
