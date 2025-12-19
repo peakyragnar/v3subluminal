@@ -1,0 +1,10 @@
+diff --git a/scripts/ai/status.sh b/scripts/ai/status.sh
+--- a/scripts/ai/status.sh
++++ b/scripts/ai/status.sh
+@@
+-bd_cmd() {
+-  bd "${beads_args[@]}" "$@"
+-}
++bd_cmd() {
++  bd_missing "${beads_args[@]}" "$@"
++}
