@@ -1,0 +1,6 @@
+diff --git a/.github/workflows/ai_gate.yml b/.github/workflows/ai_gate.yml
+--- a/.github/workflows/ai_gate.yml
++++ b/.github/workflows/ai_gate.yml
+@@
+-        run: scripts/ci/ai_gate.sh --task "${{ steps.task.outputs.task_id }}" --strict
++        run: scripts/ci/ai_gate_missing.sh --task "${{ steps.task.outputs.task_id }}" --strict
