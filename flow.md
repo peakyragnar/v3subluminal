@@ -28,6 +28,7 @@ This is the practical “how we run it” reference for the harness.
 6) **(Optional) Add automation scripts**
    - `scripts/ai/start_task.sh` (Beads → worktree → artifacts)
    - `scripts/ai/start_ready.sh` (queue runner for `bd ready`)
+   - `scripts/ai/run_codex.sh` (standardized Codex plan/review/security/merge)
 
 ## B) Execution (repeat per task)
 
@@ -43,6 +44,7 @@ This is the practical “how we run it” reference for the harness.
 
 3) **Plan (Codex control plane)**
    - Fill `docs/ai/plans/<TASK_ID>.md` and set `Status: APPROVED`.
+   - Suggested: `scripts/ai/run_codex.sh plan <TASK_ID> --profile planner`
    - Must include (for parallelism + correct ordering):
      - `Depends on (Beads):` (must match Beads blockers)
      - `Touches (exclusive paths):` (prevents concurrent tasks colliding)
@@ -60,7 +62,10 @@ This is the practical “how we run it” reference for the harness.
    - Write verdicts into:
      - `docs/ai/reviews/<TASK_ID>.correctness.md`
      - `docs/ai/reviews/<TASK_ID>.security.md`
+   - Suggested: `scripts/ai/run_codex.sh review <TASK_ID> --profile reviewer`
+   - Suggested: `scripts/ai/run_codex.sh security <TASK_ID> --profile security`
    - Update `docs/ai/merges/<TASK_ID>.md` with an integrator recommendation.
+   - Suggested: `scripts/ai/run_codex.sh merge <TASK_ID> --profile integrator`
 
 6) **Fix loop (Claude)**
    - Only address review findings.
@@ -83,6 +88,7 @@ Two independent “do not start yet” mechanisms:
 ## D) Common commands
 
 - Scaffold one task: `scripts/ai/start_task.sh <TASK_ID>`
+- Codex plan/review/security/merge: `scripts/ai/run_codex.sh <plan|review|security|merge> <TASK_ID>`
 - Scaffold top N ready tasks: `scripts/ai/start_ready.sh -n <N>`
 - (Later) Launch implementers in tmux (requires APPROVED plans + Touches filled):
   - `scripts/ai/start_ready.sh --phase implement -n <N> --tmux --attach`

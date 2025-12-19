@@ -24,7 +24,7 @@
 
 ## CI / Gates
 - Commands run:
-- Result: PASS | FAIL
+- Result: PASS | FAIL | NOT_RUN
 - Artifacts/logs:
 
 ## Risk + Rollback

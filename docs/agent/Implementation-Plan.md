@@ -156,6 +156,10 @@ Create minimal subagents (or equivalents) that match your tracks and reduce tool
 
 Optional (nice later): a test-authoring specialist, but keep tool permissions tight to avoid scope creep.
 
+Repo defaults:
+- `.claude/agents/Implementer.md`
+- `.claude/agents/Fixer.md`
+
 ### 3.3 Claude safety stance
 Treat Claude hooks/permissions as guardrails, not enforcement.
 Enforcement is:
@@ -189,6 +193,7 @@ How they exist:
 How they run:
 - You run many instances of the same role via `codex exec --profile <role> ...`.
 - Codex instances should default to read-only; they write outputs to `docs/ai/...` files, not to code.
+- Use `scripts/ai/run_codex.sh <plan|review|security|merge> <TASK_ID>` to standardize prompts and output paths.
 
 ---
 
@@ -233,7 +238,7 @@ If scope changes, Codex updates the plan and re-approves.
 Integrator produces:
 - merge packet
 - dependency ordering (merge queue)
-- final gate status (PASS/FAIL)
+- final gate status (PASS/FAIL/NOT_RUN when gates are intentionally skipped)
 - recommendation: RECOMMEND_MERGE / BLOCK
 
 ### 4.7 Human merge approval (you)
@@ -249,16 +254,16 @@ This is the minimal “operator loop” you repeat for each task.
 1) Create a worktree for the task:
    - `git worktree add -b ai/<TASK_ID> worktrees/<TASK_ID> main`
 2) Generate an approved plan (Codex Planner; writes the file and sets `Status: APPROVED`):
-   - `codex exec --profile planner --output-last-message docs/ai/plans/<TASK_ID>.md "<prompt>"`
+   - `scripts/ai/run_codex.sh plan <TASK_ID> --profile planner`
 3) Implement in the worktree (Claude Implementer):
    - `cd worktrees/<TASK_ID>`
    - `claude` (follow the plan allowlist and produce `docs/ai/reports/<TASK_ID>.md`)
 4) Review (Codex Reviewer + Security Reviewer):
-   - `codex exec --profile reviewer --output-last-message docs/ai/reviews/<TASK_ID>.correctness.md "<prompt>"`
-   - `codex exec --profile security --output-last-message docs/ai/reviews/<TASK_ID>.security.md "<prompt>"`
+   - `scripts/ai/run_codex.sh review <TASK_ID> --profile reviewer`
+   - `scripts/ai/run_codex.sh security <TASK_ID> --profile security`
 5) Fix findings (Claude Fixer) in the same worktree (or update plan if scope must change).
 6) Integrate + gate + produce merge packet (Codex Integrator):
-   - Run repo gates (tests, formatting, security tools) and write `docs/ai/merges/<TASK_ID>.md`.
+   - `scripts/ai/run_codex.sh merge <TASK_ID> --profile integrator` (gates optional; update CI section accordingly).
 7) You approve merge:
    - Read the merge packet + reviews; merge or block.
 
@@ -282,6 +287,7 @@ Parallelism safety:
 Harness entrypoints:
 - `scripts/ai/start_task.sh <TASK_ID>`: scaffold worktree + artifacts; refuses if the Beads issue is blocked (unless overridden).
 - `scripts/ai/start_ready.sh -n <N> --phase implement`: pick the highest-priority ready tasks with APPROVED plans and non-overlapping Touches, then launch tmux+Claude per task.
+- `scripts/ai/run_codex.sh <plan|review|security|merge> <TASK_ID>`: standard prompts + output files for Codex roles.
 
 ---
 
