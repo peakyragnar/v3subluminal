@@ -1,0 +1,36 @@
+name: ai-gate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+      - 'ai/*'
+
+permissions:
+  contents: read
+
+jobs:
+  ai-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Derive task id
+        id: task
+        shell: bash
+        run: |
+          branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
+          if [[ "$branch" == ai/* ]]; then
+            echo "task_id=${branch#ai/}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run ai gate
+        if: steps.task.outputs.task_id != ''
+        run: scripts/ci/ai_gate.sh --task "${{ steps.task.outputs.task_id }}" --strict
+
+      - name: Skip (not ai/* branch)
+        if: steps.task.outputs.task_id == ''
+        run: echo "ai_gate skipped: branch is not ai/*"
