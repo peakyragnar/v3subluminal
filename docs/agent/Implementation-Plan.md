@@ -288,6 +288,7 @@ Harness entrypoints:
 - `scripts/ai/start_task.sh <TASK_ID>`: scaffold worktree + artifacts; refuses if the Beads issue is blocked (unless overridden).
 - `scripts/ai/start_ready.sh -n <N> --phase implement`: pick the highest-priority ready tasks with APPROVED plans and non-overlapping Touches, then launch tmux+Claude per task.
 - `scripts/ai/run_codex.sh <plan|review|security|merge> <TASK_ID>`: standard prompts + output files for Codex roles.
+- `scripts/ai/orchestrate.sh <TASK_ID> --phase <plan|implement|review|merge>`: single-task orchestration wrapper.
 
 ---
 
