@@ -2,6 +2,28 @@
 
 This is the practical “how we run it” reference for the harness.
 
+## Standardized Setup (Reusable on Any Repo)
+
+1) **Create canonical documents**
+   - Product definition, spec/contracts, testing checklist, and policies.
+2) **Add AGENTS.md + CLAUDE.md**
+   - `AGENTS.md` is the single source of truth.
+   - `CLAUDE.md` must import `AGENTS.md`.
+3) **Build agent roles**
+   - Claude subagents in `.claude/agents/` (Implementer, Fixer).
+   - Codex profiles in `~/.codex/config.toml` (planner/reviewer/security/integrator).
+4) **Install and initialize Beads**
+   - `bd init`
+5) **Add automation scripts**
+   - `scripts/ai/start_task.sh`, `scripts/ai/start_ready.sh`, `scripts/ai/run_codex.sh`
+   - `scripts/ai/orchestrate.sh`, `scripts/ai/status.sh`
+6) **Organize Beads by dependencies**
+   - Create epics + child tasks.
+   - Add dependencies so `bd ready` is the source of truth.
+7) **Launch and automate**
+   - Plan → implement → review → merge loop runs through scripts.
+   - You approve merges via merge packets only.
+
 ## A) Bootstrap (once per repo)
 
 1) **Write the spec backbone (canonical docs)**
