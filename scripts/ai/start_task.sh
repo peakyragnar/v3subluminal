@@ -62,6 +62,15 @@ python_cmd() {
   return 1
 }
 
+beads_args=()
+if [[ "${BEADS_NO_DAEMON:-1}" == "1" ]]; then
+  beads_args+=(--no-daemon)
+fi
+
+bd_cmd() {
+  bd "${beads_args[@]}" "$@"
+}
+
 sanitize_tmux_session() {
   local raw="$1"
   printf '%s' "$raw" | tr '.:/ -' '_____' | tr -cd '[:alnum:]_'
@@ -160,7 +169,7 @@ bd_depends_list="- none"
 
 if [[ "$use_beads" == "1" ]]; then
   have_cmd bd || die "bd is not installed (or not on PATH). Use --no-beads --title \"...\" as a fallback."
-  issue_json="$(bd show "$task_id" --json 2>/dev/null || true)"
+  issue_json="$(bd_cmd show "$task_id" --json 2>/dev/null || true)"
   [[ -n "$issue_json" && "$issue_json" != "[]" ]] || die "Beads issue not found: $task_id"
 
   py="$(python_cmd)" || die "python3/python not found (needed to parse bd --json output)."
@@ -297,7 +306,7 @@ if [[ "$no_commit" != "1" ]]; then
 fi
 
 if [[ "$use_beads" == "1" && "$mark_in_progress" == "1" ]]; then
-  bd update "$task_id" --status in_progress >/dev/null
+  bd_cmd update "$task_id" --status in_progress >/dev/null
 fi
 
 if [[ "$use_tmux" == "1" ]]; then

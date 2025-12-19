@@ -50,6 +50,15 @@ python_cmd() {
   return 1
 }
 
+beads_args=()
+if [[ "${BEADS_NO_DAEMON:-1}" == "1" ]]; then
+  beads_args+=(--no-daemon)
+fi
+
+bd_cmd() {
+  bd "${beads_args[@]}" "$@"
+}
+
 extract_touches() {
   local plan_path="$1"
   awk '
@@ -117,7 +126,7 @@ py="$(python_cmd)" || die "python3/python not found (needed to parse bd --json o
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-ready_json="$(bd ready --label task --json)"
+ready_json="$(bd_cmd ready --label task --json)"
 
 ids="$(
   printf '%s' "$ready_json" | "$py" -c '
