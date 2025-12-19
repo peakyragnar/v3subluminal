@@ -2,18 +2,51 @@ package testharness
 
 import (
 	"context"
+	"io"
 	"strings"
 	"testing"
 	"time"
 )
 
+// setupStdioPipes creates a client/server pair connected via pipes for stdio round-trip testing.
+// This exercises true JSON encoding/decoding and line framing across the wire.
+func setupStdioPipes(t *testing.T, ctx context.Context) *MCPClientDriver {
+	t.Helper()
+
+	// Create pipes: client writes to serverIn, server writes to clientIn
+	serverInReader, serverInWriter := io.Pipe()
+	clientInReader, clientInWriter := io.Pipe()
+
+	server := NewFakeMCPServer()
+
+	// Run server in background goroutine
+	go func() {
+		err := server.RunStdio(ctx, serverInReader, clientInWriter)
+		// Close writer when done so client reads EOF
+		clientInWriter.Close()
+		if err != nil && ctx.Err() == nil {
+			t.Logf("server error: %v", err)
+		}
+	}()
+
+	// Cleanup on test completion
+	t.Cleanup(func() {
+		serverInWriter.Close()
+		serverInReader.Close()
+		clientInReader.Close()
+	})
+
+	return NewMCPClientDriver(clientInReader, serverInWriter)
+}
+
 // TestMCP_ToolsList tests that the fake MCP server returns a tools list.
+// This exercises true stdio round-trip: request is JSON-encoded, sent over pipe,
+// parsed by server, response JSON-encoded, sent back, and parsed by client.
 func TestMCP_ToolsList(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	server := NewFakeMCPServer()
-	client := NewMCPClientDriver(server)
+	client := setupStdioPipes(t, ctx)
 
 	resp, err := client.Call(ctx, "tools/list", nil)
 	if err != nil {
@@ -52,12 +85,13 @@ func TestMCP_ToolsList(t *testing.T) {
 }
 
 // TestMCP_ToolsCall_Echo tests a round-trip tools/call with the deterministic echo tool.
+// This exercises true stdio round-trip: request is JSON-encoded, sent over pipe,
+// parsed by server, response JSON-encoded, sent back, and parsed by client.
 func TestMCP_ToolsCall_Echo(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	server := NewFakeMCPServer()
-	client := NewMCPClientDriver(server)
+	client := setupStdioPipes(t, ctx)
 
 	// Call the echo tool with a message
 	params := map[string]any{
@@ -111,8 +145,7 @@ func TestMCP_ToolsCall_UnknownTool(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	server := NewFakeMCPServer()
-	client := NewMCPClientDriver(server)
+	client := setupStdioPipes(t, ctx)
 
 	params := map[string]any{
 		"name":      "nonexistent_tool",
@@ -134,8 +167,7 @@ func TestMCP_InvalidMethod(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	server := NewFakeMCPServer()
-	client := NewMCPClientDriver(server)
+	client := setupStdioPipes(t, ctx)
 
 	resp, err := client.Call(ctx, "invalid/method", nil)
 	if err != nil {

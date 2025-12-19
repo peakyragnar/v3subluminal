@@ -62,8 +62,7 @@ func TestJSONL_EmptyLinesIgnored(t *testing.T) {
 // TestJSONL_MaxLineSizeEnforced tests bounded inspection per Interface Pack §1.10.
 // MAX_INSPECT_BYTES = 1_048_576 (1 MiB). Parser should reject excessively long lines.
 func TestJSONL_MaxLineSizeEnforced(t *testing.T) {
-	// Create a line that exceeds max allowed size
-	// For the skeleton, we use a smaller limit (64 KiB) to detect oversized lines
+	// Create a line that exceeds max allowed size (1 MiB per MaxLineSize constant)
 	oversize := `{"data":"` + strings.Repeat("x", MaxLineSize+1000) + `"}`
 	_, err := ParseJSONL(strings.NewReader(oversize))
 	if err == nil {

@@ -1,7 +1,7 @@
 diff --git a/pkg/testharness/mcp_server.go b/pkg/testharness/mcp_server.go
 --- a/pkg/testharness/mcp_server.go
 +++ b/pkg/testharness/mcp_server.go
-@@ -95,18 +95,14 @@ func (s *FakeMCPServer) handleToolsCall(params map[string]any) *JSONRPCResponse
+@@ -158,21 +158,17 @@ func (s *FakeMCPServer) handleToolsCall(params map[string]any) *JSONRPCResponse
 
  // handleEcho handles the echo tool call.
  func (s *FakeMCPServer) handleEcho(args map[string]any) *JSONRPCResponse {

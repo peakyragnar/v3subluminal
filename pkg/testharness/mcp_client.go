@@ -1,7 +1,12 @@
 package testharness
 
 import (
+	"bufio"
 	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"sync"
 )
 
 // JSONRPCRequest represents a JSON-RPC 2.0 request.
@@ -27,37 +32,70 @@ type JSONRPCError struct {
 	Data    any    `json:"data,omitempty"`
 }
 
-// MCPClientDriver is a client driver for communicating with an MCP server.
-// For testing, it directly invokes the server's HandleRequest method.
-// In production, this would use stdio to communicate with a subprocess.
+// MCPClientDriver is a client driver for communicating with an MCP server
+// over stdio (newline-delimited JSON-RPC). This exercises the true wire protocol
+// including JSON encoding/decoding and line framing.
 type MCPClientDriver struct {
-	server *FakeMCPServer
-	nextID int
+	w       io.Writer
+	scanner *bufio.Scanner
+	nextID  int
+	mu      sync.Mutex
 }
 
-// NewMCPClientDriver creates a new MCP client driver.
-func NewMCPClientDriver(server *FakeMCPServer) *MCPClientDriver {
+// NewMCPClientDriver creates a new MCP client driver that communicates over
+// the provided reader/writer pair (typically pipes connected to a server).
+func NewMCPClientDriver(r io.Reader, w io.Writer) *MCPClientDriver {
+	scanner := bufio.NewScanner(r)
+	buf := make([]byte, MaxLineSize)
+	scanner.Buffer(buf, MaxLineSize)
+
 	return &MCPClientDriver{
-		server: server,
-		nextID: 1,
+		w:       w,
+		scanner: scanner,
+		nextID:  1,
 	}
 }
 
-// Call makes a JSON-RPC call to the server.
+// Call makes a JSON-RPC call to the server over stdio.
 func (c *MCPClientDriver) Call(ctx context.Context, method string, params map[string]any) (*JSONRPCResponse, error) {
-	// Check context cancellation
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	default:
 	}
 
-	// Invoke the server directly (for testing)
-	resp := c.server.HandleRequest(method, params)
-	if resp != nil {
-		resp.ID = c.nextID
+	req := JSONRPCRequest{
+		JSONRPC: "2.0",
+		ID:      c.nextID,
+		Method:  method,
+		Params:  params,
 	}
 	c.nextID++
 
-	return resp, nil
+	// Encode and write the request as a single line
+	data, err := json.Marshal(req)
+	if err != nil {
+		return nil, fmt.Errorf("marshal request: %w", err)
+	}
+	if _, err := c.w.Write(append(data, '\n')); err != nil {
+		return nil, fmt.Errorf("write request: %w", err)
+	}
+
+	// Read the response
+	if !c.scanner.Scan() {
+		if err := c.scanner.Err(); err != nil {
+			return nil, fmt.Errorf("read response: %w", err)
+		}
+		return nil, fmt.Errorf("read response: unexpected EOF")
+	}
+
+	var resp JSONRPCResponse
+	if err := json.Unmarshal(c.scanner.Bytes(), &resp); err != nil {
+		return nil, fmt.Errorf("unmarshal response: %w", err)
+	}
+
+	return &resp, nil
 }
