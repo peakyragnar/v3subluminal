@@ -32,7 +32,7 @@ Options:
   --tmux                    Create a tmux session with 2 panes (claude + tail report)
   --tmux-session <name>     tmux session name (default: sanitized TASK_ID)
   --attach                  Attach to the tmux session after creating it
-  --launch-claude           In the tmux pane, run: claude --permission-mode dontAsk --verbose
+  --launch-claude           In the tmux pane, run: claude --permission-mode acceptEdits --verbose
   --claude-arg <arg>        Additional arg passed to claude (repeatable)
 
 Examples:
@@ -314,7 +314,7 @@ if [[ "$use_tmux" == "1" ]]; then
 
     if [[ "$launch_claude" == "1" ]]; then
       have_cmd claude || die "claude not found; install Claude Code or run without --launch-claude."
-      cmd=(claude --permission-mode dontAsk --verbose)
+      cmd=(claude --permission-mode acceptEdits --verbose)
       if [[ ${#claude_args[@]} -gt 0 ]]; then
         cmd+=("${claude_args[@]}")
       fi
@@ -341,4 +341,3 @@ Next:
    - docs/ai/prove/$task_id.patch
 EOF
 fi
-
